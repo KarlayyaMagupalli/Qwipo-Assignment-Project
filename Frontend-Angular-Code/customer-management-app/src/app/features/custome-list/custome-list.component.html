@@ -1,0 +1,173 @@
+<!-- container -->
+<div class="customer-list-container fade-in">
+
+  <!-- ────── Header ────── -->
+  <mat-toolbar color="transparent" class="header-toolbar mat-mdc-toolbar-medium">
+    <div class="header-title flex-center">
+      <mat-icon class="header-icon">people</mat-icon>
+      <h1>Customer Management</h1>
+    </div>
+
+    <button mat-flat-button color="primary"
+            class="create-btn"
+            (click)="createCustomer()">
+      <mat-icon>add</mat-icon>
+      Add Customer
+    </button>
+  </mat-toolbar>
+
+  <!-- ────── Search & Filters ────── -->
+  <mat-card class="filter-card">
+    <mat-card-header>
+      <mat-card-title class="flex-center">
+        <mat-icon>search</mat-icon>
+        Search&nbsp;&amp;&nbsp;Filters
+      </mat-card-title>
+    </mat-card-header>
+
+    <mat-card-content>
+      <!-- grid -->
+      <div class="filter-grid">
+        <!-- Name/Email -->
+        <mat-form-field appearance="outline" class="filter-field">
+          <mat-label>Name or Email</mat-label>
+          <input matInput placeholder="Enter name or email"
+                 [formControl]="searchControl" />
+          <mat-icon matSuffix>search</mat-icon>
+        </mat-form-field>
+
+        <!-- City -->
+        <mat-form-field appearance="outline" class="filter-field">
+          <mat-label>City</mat-label>
+          <input matInput placeholder="Enter city"
+                 [formControl]="cityControl" />
+          <mat-icon matSuffix>location_city</mat-icon>
+        </mat-form-field>
+
+        <!-- State -->
+        <mat-form-field appearance="outline" class="filter-field">
+          <mat-label>State</mat-label>
+          <input matInput placeholder="Enter state"
+                 [formControl]="stateControl" />
+          <mat-icon matSuffix>map</mat-icon>
+        </mat-form-field>
+
+        <!-- PIN -->
+        <mat-form-field appearance="outline" class="filter-field">
+          <mat-label>PIN Code</mat-label>
+          <input matInput placeholder="Enter PIN"
+                 [formControl]="pinCodeControl" />
+          <mat-icon matSuffix>pin_drop</mat-icon>
+        </mat-form-field>
+      </div>
+
+      <!-- actions -->
+      <div class="filter-actions">
+        <button mat-raised-button color="warn"
+                (click)="clearFilters()">
+          <mat-icon>clear</mat-icon>
+          Clear Filters
+        </button>
+
+        <mat-chip-list class="results-chip-list">
+          <mat-chip color="primary" selected>
+            {{ pagination.total }} customers found
+          </mat-chip>
+        </mat-chip-list>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- ────── Customer Grid ────── -->
+  <div class="customer-grid"
+       *ngIf="!loading && customers.length">
+
+    <mat-card *ngFor="let customer of customers; trackBy: trackByCustomerId"
+              class="customer-card"
+              (click)="viewCustomer(customer.id!)">
+      <!-- header -->
+      <mat-card-header>
+        <div mat-card-avatar class="customer-avatar">
+          {{ getInitials(customer) }}
+        </div>
+
+        <mat-card-title>{{ getFullName(customer) }}</mat-card-title>
+        <mat-card-subtitle>{{ customer.email }}</mat-card-subtitle>
+
+        <div class="card-actions">
+          <button mat-icon-button aria-label="Edit customer"
+                  (click)="editCustomer(customer.id!, $event)">
+            <mat-icon>edit</mat-icon>
+          </button>
+
+          <button mat-icon-button color="warn" aria-label="Delete customer"
+                  (click)="deleteCustomer(customer.id!, $event)">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </div>
+      </mat-card-header>
+
+      <!-- content -->
+      <mat-card-content>
+        <div class="customer-info">
+          <!-- phone -->
+          <mat-icon>phone</mat-icon>
+          <span>{{ getPhoneNumber(customer) }}</span>
+
+          <!-- account -->
+          <mat-icon>account_circle</mat-icon>
+          <span class="account-type account-{{ getAccountType(customer) }}">
+            {{ (getAccountType(customer) | titlecase) || 'Basic' }}
+          </span>
+
+          <!-- location -->
+          <ng-container *ngIf="customer.addresses?.length">
+            <mat-icon>location_on</mat-icon>
+            <span>
+              {{ customer.addresses[0].city }},
+              {{ customer.addresses[0].state }}
+            </span>
+          </ng-container>
+
+          <!-- created -->
+          <ng-container *ngIf="getCreatedAt(customer)">
+            <mat-icon>schedule</mat-icon>
+            <span>{{ getCreatedAt(customer) | date:'short' }}</span>
+          </ng-container>
+        </div>
+      </mat-card-content>
+
+      <!-- overlay -->
+      <div class="card-overlay">Click to view details</div>
+    </mat-card>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading-container flex-center column">
+    <mat-spinner diameter="52"></mat-spinner>
+    <p>Loading customers…</p>
+  </div>
+
+  <!-- Empty -->
+  <div *ngIf="!loading && !customers.length"
+       class="empty-state flex-center column">
+    <mat-icon>people_outline</mat-icon>
+    <h2>No customers found</h2>
+    <p>Start by creating your first customer or adjust your search filters.</p>
+    <button mat-flat-button color="primary" (click)="createCustomer()">
+      <mat-icon>add</mat-icon>
+      Add First Customer
+    </button>
+  </div>
+
+  <!-- Pagination -->
+  <div class="pagination-container" *ngIf="customers.length">
+    <mat-paginator [length]="pagination.total"
+                   [pageSize]="pagination.limit"
+                   [pageIndex]="currentPage"
+                   [pageSizeOptions]="[5,10,25,50]"
+                   showFirstLastButtons
+                   (page)="onPageChange($event)">
+    </mat-paginator>
+  </div>
+</div>

@@ -1,0 +1,402 @@
+    <div class="customer-detail-container fade-in" *ngIf="!loading && customerDetails">
+      <!-- Header -->
+      <div class="header-section">
+        <div class="header-content">
+          <button mat-icon-button (click)="goBack()" class="back-btn">
+            <mat-icon>arrow_back</mat-icon>
+          </button>
+          <div class="customer-header-info">
+            <div class="customer-avatar">
+              {{ getInitials() }}
+            </div>
+            <div class="customer-title">
+              <h1>{{ getFullName() }}</h1>
+              <p>{{ customerDetails.personalInfo.email }}</p>
+              <mat-chip-set>
+                <mat-chip [class]="'account-' + getAccountType()">
+                  {{ (getAccountType() | titlecase) || 'Basic' }}
+                </mat-chip>
+                <mat-chip *ngIf="customerDetails.hasOnlyOneAddress" color="accent">
+                  Single Address
+                </mat-chip>
+              </mat-chip-set>
+            </div>
+          </div>
+          <div class="header-actions">
+            <button mat-flat-button color="primary" (click)="editCustomer()">
+              <mat-icon>edit</mat-icon>
+              Edit Customer
+            </button>
+            <button mat-button color="warn" (click)="deleteCustomer()">
+              <mat-icon>delete</mat-icon>
+              Delete
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <mat-tab-group class="detail-tabs" animationDuration="300ms">
+        <!-- Personal Information Tab -->
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <mat-icon>person</mat-icon>
+            Personal Info
+          </ng-template>
+          <div class="tab-content">
+            <mat-card class="info-card">
+              <mat-card-header>
+                <mat-card-title>Contact Information</mat-card-title>
+              </mat-card-header>
+              <mat-card-content>
+                <div class="info-grid">
+                  <div class="info-item">
+                    <mat-icon>person</mat-icon>
+                    <div>
+                      <label>Full Name</label>
+                      <span>{{ getFullName() }}</span>
+                    </div>
+                  </div>
+                  <div class="info-item">
+                    <mat-icon>email</mat-icon>
+                    <div>
+                      <label>Email</label>
+                      <span>{{ customerDetails.personalInfo.email }}</span>
+                    </div>
+                  </div>
+                  <div class="info-item">
+                    <mat-icon>phone</mat-icon>
+                    <div>
+                      <label>Phone Number</label>
+                      <span>{{ getPhoneNumber() }}</span>
+                    </div>
+                  </div>
+                  <div class="info-item">
+                    <mat-icon>account_circle</mat-icon>
+                    <div>
+                      <label>Account Type</label>
+                      <span class="account-type account-{{ getAccountType() }}">
+                        {{ (getAccountType() | titlecase) || 'Basic' }}
+                      </span>
+                    </div>
+                  </div>
+                  <div class="info-item">
+                    <mat-icon>schedule</mat-icon>
+                    <div>
+                      <label>Member Since</label>
+                      <span>{{ customerDetails.personalInfo.createdAt | date:'fullDate' }}</span>
+                    </div>
+                  </div>
+                  <div class="info-item">
+                    <mat-icon>verified</mat-icon>
+                    <div>
+                      <label>Status</label>
+                      <mat-chip color="primary">Active</mat-chip>
+                    </div>
+                  </div>
+                </div>
+              </mat-card-content>
+            </mat-card>
+          </div>
+        </mat-tab>
+
+        <!-- Addresses Tab -->
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <mat-icon>location_on</mat-icon>
+            Addresses ({{ customerDetails.addresses.length }})
+          </ng-template>
+          <div class="tab-content">
+            <div class="addresses-header">
+              <h3>Customer Addresses</h3>
+              <button mat-flat-button color="primary" (click)="addAddress()">
+                <mat-icon>add</mat-icon>
+                Add New Address
+              </button>
+            </div>
+            
+            <div class="addresses-grid" *ngIf="customerDetails.addresses.length > 0">
+              <mat-card *ngFor="let address of customerDetails.addresses; let i = index" class="address-card">
+                <mat-card-header>
+                  <mat-card-title>
+                    {{ (address.address_type || address.addressType | titlecase) || 'Home' }} Address
+                    <mat-chip *ngIf="address.is_primary || address.isPrimary" color="primary" class="primary-chip">
+                      Primary
+                    </mat-chip>
+                  </mat-card-title>
+                </mat-card-header>
+                <mat-card-content>
+                  <div class="address-info">
+                    <p><strong>{{ address.address_line1 || address.addressLine1 }}</strong></p>
+                    <p *ngIf="address.address_line2 || address.addressLine2">
+                      {{ address.address_line2 || address.addressLine2 }}
+                    </p>
+                    <p>{{ address.city }}, {{ address.state }} {{ address.pin_code || address.pinCode }}</p>
+                    <p>{{ address.country }}</p>
+                  </div>
+                </mat-card-content>
+                <mat-card-actions>
+                  <button mat-button (click)="editAddress(address, i)">
+                    <mat-icon>edit</mat-icon>
+                    Edit
+                  </button>
+                  <button mat-button color="warn" (click)="deleteAddress(i)" 
+                          [disabled]="customerDetails.addresses.length === 1">
+                    <mat-icon>delete</mat-icon>
+                    Delete
+                  </button>
+                </mat-card-actions>
+              </mat-card>
+            </div>
+
+            <div *ngIf="customerDetails.addresses.length === 0" class="empty-addresses">
+              <mat-icon>location_off</mat-icon>
+              <h3>No addresses found</h3>
+              <p>Add the first address for this customer.</p>
+            </div>
+          </div>
+        </mat-tab>
+
+        <!-- Orders Tab -->
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <mat-icon>shopping_cart</mat-icon>
+            Orders ({{ customerDetails.orderHistory.length }})
+          </ng-template>
+          <div class="tab-content">
+            <div class="orders-header">
+              <h3>Order History</h3>
+              <button mat-flat-button color="primary" (click)="addOrder()">
+                <mat-icon>add</mat-icon>
+                Add New Order
+              </button>
+            </div>
+
+            <div *ngIf="customerDetails.orderHistory.length > 0">
+              <mat-table [dataSource]="customerDetails.orderHistory" class="orders-table">
+                <ng-container matColumnDef="orderId">
+                  <mat-header-cell *matHeaderCellDef> Order ID </mat-header-cell>
+                  <mat-cell *matCellDef="let order"> {{ order.orderId }} </mat-cell>
+                </ng-container>
+
+                <ng-container matColumnDef="amount">
+                  <mat-header-cell *matHeaderCellDef> Amount </mat-header-cell>
+                  <mat-cell *matCellDef="let order"> ₹{{ order.amount | number:'1.2-2' }} </mat-cell>
+                </ng-container>
+
+                <ng-container matColumnDef="status">
+                  <mat-header-cell *matHeaderCellDef> Status </mat-header-cell>
+                  <mat-cell *matCellDef="let order"> 
+                    <mat-chip [class]="'status-' + (order.paymentStatus || order.status)">
+                      {{ (order.paymentStatus || order.status | titlecase) || 'Pending' }}
+                    </mat-chip>
+                  </mat-cell>
+                </ng-container>
+
+                <ng-container matColumnDef="date">
+                  <mat-header-cell *matHeaderCellDef> Date </mat-header-cell>
+                  <mat-cell *matCellDef="let order"> 
+                    {{ (order.createdAt || order.created_at) | date:'short' }} 
+                  </mat-cell>
+                </ng-container>
+
+                <mat-header-row *matHeaderRowDef="orderDisplayedColumns"></mat-header-row>
+                <mat-row *matRowDef="let row; columns: orderDisplayedColumns;"></mat-row>
+              </mat-table>
+            </div>
+
+            <div *ngIf="customerDetails.orderHistory.length === 0" class="empty-orders">
+              <mat-icon>shopping_cart</mat-icon>
+              <h3>No orders found</h3>
+              <p>This customer hasn't placed any orders yet.</p>
+            </div>
+          </div>
+        </mat-tab>
+
+        <!-- Payments Tab -->
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <mat-icon>payment</mat-icon>
+            Payments ({{ customerDetails.paymentHistory.length }})
+          </ng-template>
+          <div class="tab-content">
+            <div class="payments-header">
+              <h3>Payment History</h3>
+              <button mat-flat-button color="primary" (click)="addPayment()">
+                <mat-icon>add</mat-icon>
+                Add Payment
+              </button>
+            </div>
+
+            <div *ngIf="customerDetails.paymentHistory.length > 0">
+              <mat-table [dataSource]="customerDetails.paymentHistory" class="payments-table">
+                <ng-container matColumnDef="paymentId">
+                  <mat-header-cell *matHeaderCellDef> Payment ID </mat-header-cell>
+                  <mat-cell *matCellDef="let payment"> {{ payment.paymentId }} </mat-cell>
+                </ng-container>
+
+                <ng-container matColumnDef="amount">
+                  <mat-header-cell *matHeaderCellDef> Amount </mat-header-cell>
+                  <mat-cell *matCellDef="let payment"> ₹{{ payment.amount | number:'1.2-2' }} </mat-cell>
+                </ng-container>
+
+                <ng-container matColumnDef="method">
+                  <mat-header-cell *matHeaderCellDef> Method </mat-header-cell>
+                  <mat-cell *matCellDef="let payment"> 
+                    {{ payment.paymentMethod | titlecase }} 
+                  </mat-cell>
+                </ng-container>
+
+                <ng-container matColumnDef="status">
+                  <mat-header-cell *matHeaderCellDef> Status </mat-header-cell>
+                  <mat-cell *matCellDef="let payment"> 
+                    <mat-chip [class]="'status-' + payment.paymentStatus">
+                      {{ payment.paymentStatus | titlecase }}
+                    </mat-chip>
+                  </mat-cell>
+                </ng-container>
+
+                <ng-container matColumnDef="gateway">
+                  <mat-header-cell *matHeaderCellDef> Gateway </mat-header-cell>
+                  <mat-cell *matCellDef="let payment"> 
+                    {{ payment.paymentGateway | titlecase }} 
+                  </mat-cell>
+                </ng-container>
+
+                <ng-container matColumnDef="date">
+                  <mat-header-cell *matHeaderCellDef> Date </mat-header-cell>
+                  <mat-cell *matCellDef="let payment"> 
+                    {{ (payment.createdAt || payment.created_at) | date:'short' }} 
+                  </mat-cell>
+                </ng-container>
+
+                <mat-header-row *matHeaderRowDef="paymentDisplayedColumns"></mat-header-row>
+                <mat-row *matRowDef="let row; columns: paymentDisplayedColumns;"></mat-row>
+              </mat-table>
+            </div>
+
+            <div *ngIf="customerDetails.paymentHistory.length === 0" class="empty-payments">
+              <mat-icon>payment</mat-icon>
+              <h3>No payments found</h3>
+              <p>This customer hasn't made any payments yet.</p>
+            </div>
+          </div>
+        </mat-tab>
+      </mat-tab-group>
+    </div>
+
+    <!-- Loading State -->
+    <app-loading *ngIf="loading"></app-loading>
+
+    <!-- Error State -->
+    <div *ngIf="error && !loading" class="error-state">
+      <mat-icon>error</mat-icon>
+      <h2>Error Loading Customer</h2>
+      <p>{{ error }}</p>
+      <button mat-flat-button color="primary" (click)="loadCustomerDetails()">
+        Try Again
+      </button>
+    </div>
+
+    <!-- Add/Edit Forms (Simple inline forms for demo) -->
+    <div *ngIf="showOrderForm" class="form-overlay">
+      <mat-card class="form-card">
+        <mat-card-header>
+          <mat-card-title>Add New Order</mat-card-title>
+        </mat-card-header>
+        <form [formGroup]="orderForm" (ngSubmit)="submitOrder()">
+          <mat-card-content>
+            <mat-form-field appearance="outline">
+              <mat-label>Order ID</mat-label>
+              <input matInput formControlName="orderId" placeholder="Enter order ID">
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Amount</mat-label>
+              <input matInput type="number" formControlName="amount" placeholder="Enter amount">
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Payment Method</mat-label>
+              <mat-select formControlName="paymentMethod">
+                <mat-option value="credit_card">Credit Card</mat-option>
+                <mat-option value="debit_card">Debit Card</mat-option>
+                <mat-option value="upi">UPI</mat-option>
+                <mat-option value="net_banking">Net Banking</mat-option>
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Transaction Reference</mat-label>
+              <input matInput formControlName="transactionReference" placeholder="Enter transaction reference">
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Payment Gateway</mat-label>
+              <mat-select formControlName="paymentGateway">
+                <mat-option value="razorpay">Razorpay</mat-option>
+                <mat-option value="payu">PayU</mat-option>
+                <mat-option value="stripe">Stripe</mat-option>
+              </mat-select>
+            </mat-form-field>
+          </mat-card-content>
+          <mat-card-actions>
+            <button mat-button type="button" (click)="cancelOrderForm()">Cancel</button>
+            <button mat-flat-button color="primary" type="submit" [disabled]="orderForm.invalid || submitting">
+              {{ submitting ? 'Adding...' : 'Add Order' }}
+            </button>
+          </mat-card-actions>
+        </form>
+      </mat-card>
+    </div>
+
+    <div *ngIf="showPaymentForm" class="form-overlay">
+      <mat-card class="form-card">
+        <mat-card-header>
+          <mat-card-title>Add New Payment</mat-card-title>
+        </mat-card-header>
+        <form [formGroup]="paymentForm" (ngSubmit)="submitPayment()">
+          <mat-card-content>
+            <mat-form-field appearance="outline">
+              <mat-label>Payment ID</mat-label>
+              <input matInput formControlName="paymentId" placeholder="Enter payment ID">
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Amount</mat-label>
+              <input matInput type="number" formControlName="amount" placeholder="Enter amount">
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Payment Method</mat-label>
+              <mat-select formControlName="paymentMethod">
+                <mat-option value="credit_card">Credit Card</mat-option>
+                <mat-option value="debit_card">Debit Card</mat-option>
+                <mat-option value="upi">UPI</mat-option>
+                <mat-option value="net_banking">Net Banking</mat-option>
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Payment Status</mat-label>
+              <mat-select formControlName="paymentStatus">
+                <mat-option value="completed">Completed</mat-option>
+                <mat-option value="pending">Pending</mat-option>
+                <mat-option value="failed">Failed</mat-option>
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Transaction Reference</mat-label>
+              <input matInput formControlName="transactionReference" placeholder="Enter transaction reference">
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Payment Gateway</mat-label>
+              <mat-select formControlName="paymentGateway">
+                <mat-option value="razorpay">Razorpay</mat-option>
+                <mat-option value="payu">PayU</mat-option>
+                <mat-option value="stripe">Stripe</mat-option>
+              </mat-select>
+            </mat-form-field>
+          </mat-card-content>
+          <mat-card-actions>
+            <button mat-button type="button" (click)="cancelPaymentForm()">Cancel</button>
+            <button mat-flat-button color="primary" type="submit" [disabled]="paymentForm.invalid || submitting">
+              {{ submitting ? 'Adding...' : 'Add Payment' }}
+            </button>
+          </mat-card-actions>
+        </form>
+      </mat-card>
+    </div>

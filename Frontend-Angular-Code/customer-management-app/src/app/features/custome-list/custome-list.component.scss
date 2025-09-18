@@ -1,0 +1,257 @@
+/* ─────────── Variables ─────────── */
+$primary-color: #1976d2;
+$secondary-color: #42a5f5;
+$chip-bg: #e3f2fd;
+$chip-color: #fff;
+$card-radius: 12px;
+$spacing: 16px;
+
+/* Typography */
+$h1-size: clamp(1.9rem, 1.3rem + 1vw, 2.4rem);
+$body-size: clamp(0.9rem, 0.8rem + 0.25vw, 1rem);
+
+h1 {
+  font-size: $h1-size;
+  font-weight: 600;
+  margin: 0;
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Elevation */
+$elev-1: 0 1px 4px rgba(0, 0, 0, 0.08);
+$elev-2: 0 4px 10px rgba(0, 0, 0, 0.12);
+
+/* Utilities */
+.flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.column {
+  flex-direction: column;
+}
+
+/* ─────────── Layout ─────────── */
+.customer-list-container {
+  padding: 24px;
+  max-width: 1400px;
+  margin-inline: auto;
+  min-height: 100vh;
+}
+
+/* Header */
+.header-toolbar {
+  margin-bottom: 32px;
+  padding-inline: 0;
+  padding: 25px;
+  display:flex;                 // let toolbar act as flex-container
+  justify-content:space-between;
+  border-radius: 15px;
+  backdrop-filter: blur(4px);
+  .header-title {
+    gap: 12px;
+  }
+  .header-icon {
+    font-size: 2rem;
+    color: $primary-color;
+  }
+  .create-btn {
+    font-weight: 500;
+    gap: 8px;
+  }
+}
+
+/* Filter Card */
+.filter-card {
+  margin: 20px auto 32px;
+  max-width: 100%;
+  padding: 16px;
+  border-radius: $card-radius;
+  box-shadow: $elev-1;
+  transition: box-shadow 0.25s;
+
+  &:hover {
+    box-shadow: $elev-2;
+  }
+
+  mat-card-title {
+    font-size: 18px;
+    font-weight: 600;
+    gap: 8px;
+  }
+}
+
+.filter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: $spacing;
+  margin-bottom: 20px;
+}
+
+.filter-field input.mat-input-element {
+  padding: 12px 14px;
+}
+
+.filter-actions {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  button[mat-raised-button] {
+    min-width: 150px;
+    gap: 6px;
+  }
+
+  .results-chip-list mat-chip {
+    font-weight: 500;
+    font-size: 14px;
+    padding: 6px 12px;
+    background: $primary-color;
+    color: $chip-color;
+  }
+}
+
+/* Customer Grid */
+.customer-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 24px;
+  margin-bottom: 32px;
+}
+
+.customer-card {
+  position: relative;
+  cursor: pointer;
+  overflow: hidden;
+  padding: 16px;
+  border-radius: $card-radius;
+  box-shadow: $elev-1;
+  transition: transform 0.25s, box-shadow 0.25s;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: $elev-2;
+    .card-overlay {
+      opacity: 1;
+    }
+  }
+}
+
+/* Avatar & Info */
+.customer-avatar {
+  background: $primary-color;
+  color: #fff;
+  font-weight: 600;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.customer-info {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 10px;
+  row-gap: 8px;
+  mat-icon {
+    color: #607d8b;
+  }
+}
+
+/* Account badge */
+.account-type {
+  padding: 4px 12px;
+  border-radius: 16px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  &.account-basic {
+    background: #e8f5e8;
+    color: #2e7d32;
+  }
+  &.account-premium {
+    background: #fff3e0;
+    color: #f57c00;
+  }
+  &.account-enterprise {
+    background: #f3e5f5;
+    color: #7b1fa2;
+  }
+}
+
+/* Overlay */
+.card-overlay {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  background: linear-gradient(to top, rgba(25, 118, 210, 0.95), transparent);
+  color: #fff;
+  text-align: center;
+  padding: 20px;
+  opacity: 0;
+  transition: 0.25s;
+  font-weight: 500;
+}
+
+/* Loading & Empty */
+.loading-container,
+.empty-state {
+  text-align: center;
+  padding: 64px 24px;
+  color: #666;
+  mat-icon {
+    font-size: 80px;
+    color: #ddd;
+    margin-bottom: 24px;
+  }
+  h2 {
+    margin: 24px 0 16px;
+    font-size: 1.5rem;
+    color: #333;
+  }
+  p {
+    max-width: 400px;
+    margin-inline: auto 32px;
+  }
+}
+
+/* Pagination */
+.pagination-container {
+  display: flex;
+  justify-content: center;
+  margin-top: 32px;
+  padding: 20px 0;
+}
+
+/* ──────── Responsive ──────── */
+@media (max-width: 768px) {
+  .customer-list-container {
+    padding: 16px;
+  }
+  .filter-actions {
+    flex-direction: column;
+    align-items: stretch;
+    button[mat-raised-button] {
+      width: 100%;
+      justify-content: center;
+    }
+    .results-chip-list {
+      justify-content: center;
+      margin-top: 8px;
+    }
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
